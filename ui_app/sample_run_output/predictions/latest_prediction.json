@@ -1,0 +1,14 @@
+{
+  "timestamp": "2025-09-11T03:40:02.193977",
+  "symbol": "NIFTY 50",
+  "model_type": "lstm_volatility",
+  "prediction": 0.0,
+  "confidence": 0.0,
+  "metrics": {
+    "rmse": 0,
+    "mae": 0,
+    "r2": 0,
+    "mape": 0,
+    "directional_accuracy": 0
+  }
+}

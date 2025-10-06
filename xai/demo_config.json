@@ -1,0 +1,29 @@
+{
+  "models_to_explain": [
+    "lstm",
+    "attention_lstm",
+    "cnn_lstm",
+    "transformer",
+    "lightweight_transformer"
+  ],
+  "shap_mode": "auto",
+  "lime_enabled": true,
+  "mode": "fast",
+  "background_samples": 50,
+  "global_samples": 50,
+  "local_samples": 5,
+  "output_dir": "xai/demo_outputs",
+  "random_seed": 42,
+  "device": "cpu",
+  "model_paths": {
+    "lstm": "xai/demo_models/lstm_model.pth",
+    "attention_lstm": "xai/demo_models/attention_lstm_model.pth",
+    "cnn_lstm": "xai/demo_models/cnn_lstm_model.pth",
+    "transformer": "xai/demo_models/transformer_model.pth",
+    "lightweight_transformer": "xai/demo_models/lightweight_transformer_model.pth"
+  },
+  "data_path": "xai/demo_data.csv",
+  "feature_summary_path": "xai/feature_summary.json",
+  "sequence_length": 30,
+  "target_column": "Close"
+}

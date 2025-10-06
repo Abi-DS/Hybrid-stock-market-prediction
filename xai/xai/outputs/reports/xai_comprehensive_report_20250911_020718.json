@@ -1,0 +1,826 @@
+{
+  "timestamp": "2025-09-11T02:07:15.539231",
+  "models_analyzed": [
+    "lstm_model",
+    "transformer_model",
+    "cnn_lstm_model"
+  ],
+  "feature_names": [
+    "Close",
+    "Open",
+    "High",
+    "Low",
+    "Volume",
+    "RSI",
+    "MACD",
+    "Volatility",
+    "Sentiment",
+    "Lag_1"
+  ],
+  "data_shape": [
+    100,
+    30,
+    10
+  ],
+  "model_results": {
+    "lstm_model": {
+      "model_name": "lstm_model",
+      "timestamp": "2025-09-11T02:07:15.539231",
+      "shap_results": {
+        "error": "'numpy.ndarray' object has no attribute 'dim'"
+      },
+      "lime_results": {
+        "error": "input.size(-1) must be equal to input_size. Expected 10, got 300"
+      },
+      "feature_importance": {
+        "importance_scores": [
+          0.006904714933912014,
+          0.01795225882817124,
+          0.026237916748865654,
+          0.005326494377589268,
+          0.4385480370881831,
+          0.45077924639968436,
+          0.010455711185638194,
+          0.005326494377589268,
+          0.033142631682777667,
+          0.005326494377589268
+        ],
+        "importance_df": [
+          {
+            "feature": "RSI",
+            "importance": 0.45077924639968436,
+            "rank": 6
+          },
+          {
+            "feature": "Volume",
+            "importance": 0.4385480370881831,
+            "rank": 5
+          },
+          {
+            "feature": "Sentiment",
+            "importance": 0.033142631682777667,
+            "rank": 9
+          },
+          {
+            "feature": "High",
+            "importance": 0.026237916748865654,
+            "rank": 3
+          },
+          {
+            "feature": "Open",
+            "importance": 0.01795225882817124,
+            "rank": 2
+          },
+          {
+            "feature": "MACD",
+            "importance": 0.010455711185638194,
+            "rank": 7
+          },
+          {
+            "feature": "Close",
+            "importance": 0.006904714933912014,
+            "rank": 1
+          },
+          {
+            "feature": "Low",
+            "importance": 0.005326494377589268,
+            "rank": 4
+          },
+          {
+            "feature": "Volatility",
+            "importance": 0.005326494377589268,
+            "rank": 8
+          },
+          {
+            "feature": "Lag_1",
+            "importance": 0.005326494377589268,
+            "rank": 10
+          }
+        ],
+        "importance_file": "xai/outputs/feature_importance/feature_importance_lstm_model_20250911_020715.csv",
+        "top_features": [
+          {
+            "feature": "RSI",
+            "importance": 0.45077924639968436,
+            "rank": 6
+          },
+          {
+            "feature": "Volume",
+            "importance": 0.4385480370881831,
+            "rank": 5
+          },
+          {
+            "feature": "Sentiment",
+            "importance": 0.033142631682777667,
+            "rank": 9
+          },
+          {
+            "feature": "High",
+            "importance": 0.026237916748865654,
+            "rank": 3
+          },
+          {
+            "feature": "Open",
+            "importance": 0.01795225882817124,
+            "rank": 2
+          },
+          {
+            "feature": "MACD",
+            "importance": 0.010455711185638194,
+            "rank": 7
+          },
+          {
+            "feature": "Close",
+            "importance": 0.006904714933912014,
+            "rank": 1
+          },
+          {
+            "feature": "Low",
+            "importance": 0.005326494377589268,
+            "rank": 4
+          },
+          {
+            "feature": "Volatility",
+            "importance": 0.005326494377589268,
+            "rank": 8
+          },
+          {
+            "feature": "Lag_1",
+            "importance": 0.005326494377589268,
+            "rank": 10
+          }
+        ]
+      },
+      "group_analysis": {
+        "group_importance": {
+          "price_features": 0.4949694219767212,
+          "technical_indicators": 0.46123495758532257,
+          "volatility_features": 0.005326494377589268,
+          "sentiment_features": 0.033142631682777667,
+          "lag_features": 0.005326494377589268,
+          "moving_averages": 0.0,
+          "time_features": 0.0,
+          "statistical_features": 0.0,
+          "other": 0.0
+        },
+        "normalized_group_importance": {
+          "price_features": 0.4949694219767212,
+          "technical_indicators": 0.46123495758532257,
+          "volatility_features": 0.005326494377589268,
+          "sentiment_features": 0.033142631682777667,
+          "lag_features": 0.005326494377589268,
+          "moving_averages": 0.0,
+          "time_features": 0.0,
+          "statistical_features": 0.0,
+          "other": 0.0
+        },
+        "group_stats": {
+          "price_features": {
+            "count": 5,
+            "mean_importance": 0.09899388439534425,
+            "max_importance": 0.4385480370881831,
+            "min_importance": 0.005326494377589268,
+            "std_importance": 0.16994834132672884,
+            "features": [
+              "Close",
+              "Open",
+              "High",
+              "Low",
+              "Volume"
+            ]
+          },
+          "technical_indicators": {
+            "count": 2,
+            "mean_importance": 0.23061747879266128,
+            "max_importance": 0.45077924639968436,
+            "min_importance": 0.010455711185638194,
+            "std_importance": 0.22016176760702308,
+            "features": [
+              "RSI",
+              "MACD"
+            ]
+          },
+          "volatility_features": {
+            "count": 1,
+            "mean_importance": 0.005326494377589268,
+            "max_importance": 0.005326494377589268,
+            "min_importance": 0.005326494377589268,
+            "std_importance": 0.0,
+            "features": [
+              "Volatility"
+            ]
+          },
+          "sentiment_features": {
+            "count": 1,
+            "mean_importance": 0.033142631682777667,
+            "max_importance": 0.033142631682777667,
+            "min_importance": 0.033142631682777667,
+            "std_importance": 0.0,
+            "features": [
+              "Sentiment"
+            ]
+          },
+          "lag_features": {
+            "count": 1,
+            "mean_importance": 0.005326494377589268,
+            "max_importance": 0.005326494377589268,
+            "min_importance": 0.005326494377589268,
+            "std_importance": 0.0,
+            "features": [
+              "Lag_1"
+            ]
+          },
+          "moving_averages": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "time_features": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "statistical_features": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "other": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          }
+        },
+        "grouped_features": {
+          "price_features": [
+            "Close",
+            "Open",
+            "High",
+            "Low",
+            "Volume"
+          ],
+          "technical_indicators": [
+            "RSI",
+            "MACD"
+          ],
+          "volatility_features": [
+            "Volatility"
+          ],
+          "sentiment_features": [
+            "Sentiment"
+          ],
+          "lag_features": [
+            "Lag_1"
+          ],
+          "moving_averages": [],
+          "time_features": [],
+          "statistical_features": [],
+          "other": []
+        }
+      }
+    },
+    "transformer_model": {
+      "model_name": "transformer_model",
+      "timestamp": "2025-09-11T02:07:16.517318",
+      "shap_results": {
+        "error": "linear(): argument 'input' (position 1) must be Tensor, not numpy.ndarray"
+      },
+      "lime_results": {
+        "error": "mat1 and mat2 shapes cannot be multiplied (1500x300 and 10x32)"
+      },
+      "feature_importance": {
+        "importance_scores": [
+          0.010490631728434651,
+          0.044344679096614596,
+          0.05300288606899079,
+          0.10458564295203628,
+          0.4729030189197856,
+          0.18406706674607173,
+          0.06867011773329057,
+          0.004626872509047597,
+          0.025333272252508133,
+          0.03197581199322003
+        ],
+        "importance_df": [
+          {
+            "feature": "Volume",
+            "importance": 0.4729030189197856,
+            "rank": 5
+          },
+          {
+            "feature": "RSI",
+            "importance": 0.18406706674607173,
+            "rank": 6
+          },
+          {
+            "feature": "Low",
+            "importance": 0.10458564295203628,
+            "rank": 4
+          },
+          {
+            "feature": "MACD",
+            "importance": 0.06867011773329057,
+            "rank": 7
+          },
+          {
+            "feature": "High",
+            "importance": 0.05300288606899079,
+            "rank": 3
+          },
+          {
+            "feature": "Open",
+            "importance": 0.044344679096614596,
+            "rank": 2
+          },
+          {
+            "feature": "Lag_1",
+            "importance": 0.03197581199322003,
+            "rank": 10
+          },
+          {
+            "feature": "Sentiment",
+            "importance": 0.025333272252508133,
+            "rank": 9
+          },
+          {
+            "feature": "Close",
+            "importance": 0.010490631728434651,
+            "rank": 1
+          },
+          {
+            "feature": "Volatility",
+            "importance": 0.004626872509047597,
+            "rank": 8
+          }
+        ],
+        "importance_file": "xai/outputs/feature_importance/feature_importance_transformer_model_20250911_020717.csv",
+        "top_features": [
+          {
+            "feature": "Volume",
+            "importance": 0.4729030189197856,
+            "rank": 5
+          },
+          {
+            "feature": "RSI",
+            "importance": 0.18406706674607173,
+            "rank": 6
+          },
+          {
+            "feature": "Low",
+            "importance": 0.10458564295203628,
+            "rank": 4
+          },
+          {
+            "feature": "MACD",
+            "importance": 0.06867011773329057,
+            "rank": 7
+          },
+          {
+            "feature": "High",
+            "importance": 0.05300288606899079,
+            "rank": 3
+          },
+          {
+            "feature": "Open",
+            "importance": 0.044344679096614596,
+            "rank": 2
+          },
+          {
+            "feature": "Lag_1",
+            "importance": 0.03197581199322003,
+            "rank": 10
+          },
+          {
+            "feature": "Sentiment",
+            "importance": 0.025333272252508133,
+            "rank": 9
+          },
+          {
+            "feature": "Close",
+            "importance": 0.010490631728434651,
+            "rank": 1
+          },
+          {
+            "feature": "Volatility",
+            "importance": 0.004626872509047597,
+            "rank": 8
+          }
+        ]
+      },
+      "group_analysis": {
+        "group_importance": {
+          "price_features": 0.6853268587658619,
+          "technical_indicators": 0.25273718447936233,
+          "volatility_features": 0.004626872509047597,
+          "sentiment_features": 0.025333272252508133,
+          "lag_features": 0.03197581199322003,
+          "moving_averages": 0.0,
+          "time_features": 0.0,
+          "statistical_features": 0.0,
+          "other": 0.0
+        },
+        "normalized_group_importance": {
+          "price_features": 0.6853268587658619,
+          "technical_indicators": 0.25273718447936233,
+          "volatility_features": 0.004626872509047597,
+          "sentiment_features": 0.025333272252508133,
+          "lag_features": 0.03197581199322003,
+          "moving_averages": 0.0,
+          "time_features": 0.0,
+          "statistical_features": 0.0,
+          "other": 0.0
+        },
+        "group_stats": {
+          "price_features": {
+            "count": 5,
+            "mean_importance": 0.13706537175317238,
+            "max_importance": 0.4729030189197856,
+            "min_importance": 0.010490631728434651,
+            "std_importance": 0.17060284358465247,
+            "features": [
+              "Close",
+              "Open",
+              "High",
+              "Low",
+              "Volume"
+            ]
+          },
+          "technical_indicators": {
+            "count": 2,
+            "mean_importance": 0.12636859223968117,
+            "max_importance": 0.18406706674607173,
+            "min_importance": 0.06867011773329057,
+            "std_importance": 0.05769847450639058,
+            "features": [
+              "RSI",
+              "MACD"
+            ]
+          },
+          "volatility_features": {
+            "count": 1,
+            "mean_importance": 0.004626872509047597,
+            "max_importance": 0.004626872509047597,
+            "min_importance": 0.004626872509047597,
+            "std_importance": 0.0,
+            "features": [
+              "Volatility"
+            ]
+          },
+          "sentiment_features": {
+            "count": 1,
+            "mean_importance": 0.025333272252508133,
+            "max_importance": 0.025333272252508133,
+            "min_importance": 0.025333272252508133,
+            "std_importance": 0.0,
+            "features": [
+              "Sentiment"
+            ]
+          },
+          "lag_features": {
+            "count": 1,
+            "mean_importance": 0.03197581199322003,
+            "max_importance": 0.03197581199322003,
+            "min_importance": 0.03197581199322003,
+            "std_importance": 0.0,
+            "features": [
+              "Lag_1"
+            ]
+          },
+          "moving_averages": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "time_features": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "statistical_features": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "other": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          }
+        },
+        "grouped_features": {
+          "price_features": [
+            "Close",
+            "Open",
+            "High",
+            "Low",
+            "Volume"
+          ],
+          "technical_indicators": [
+            "RSI",
+            "MACD"
+          ],
+          "volatility_features": [
+            "Volatility"
+          ],
+          "sentiment_features": [
+            "Sentiment"
+          ],
+          "lag_features": [
+            "Lag_1"
+          ],
+          "moving_averages": [],
+          "time_features": [],
+          "statistical_features": [],
+          "other": []
+        }
+      }
+    },
+    "cnn_lstm_model": {
+      "model_name": "cnn_lstm_model",
+      "timestamp": "2025-09-11T02:07:17.950209",
+      "shap_results": {
+        "error": "axes don't match array"
+      },
+      "lime_results": {
+        "error": "Dimension out of range (expected to be in range of [-2, 1], but got 2)"
+      },
+      "feature_importance": {
+        "importance_scores": [
+          0.001573788368836512,
+          0.0406623955454767,
+          0.08127109227521882,
+          0.022718729733860406,
+          0.5707523204084415,
+          0.24994733385379878,
+          0.01629139455824463,
+          0.003961320329958569,
+          0.009558389200755088,
+          0.0032632357254090403
+        ],
+        "importance_df": [
+          {
+            "feature": "Volume",
+            "importance": 0.5707523204084415,
+            "rank": 5
+          },
+          {
+            "feature": "RSI",
+            "importance": 0.24994733385379878,
+            "rank": 6
+          },
+          {
+            "feature": "High",
+            "importance": 0.08127109227521882,
+            "rank": 3
+          },
+          {
+            "feature": "Open",
+            "importance": 0.0406623955454767,
+            "rank": 2
+          },
+          {
+            "feature": "Low",
+            "importance": 0.022718729733860406,
+            "rank": 4
+          },
+          {
+            "feature": "MACD",
+            "importance": 0.01629139455824463,
+            "rank": 7
+          },
+          {
+            "feature": "Sentiment",
+            "importance": 0.009558389200755088,
+            "rank": 9
+          },
+          {
+            "feature": "Volatility",
+            "importance": 0.003961320329958569,
+            "rank": 8
+          },
+          {
+            "feature": "Lag_1",
+            "importance": 0.0032632357254090403,
+            "rank": 10
+          },
+          {
+            "feature": "Close",
+            "importance": 0.001573788368836512,
+            "rank": 1
+          }
+        ],
+        "importance_file": "xai/outputs/feature_importance/feature_importance_cnn_lstm_model_20250911_020718.csv",
+        "top_features": [
+          {
+            "feature": "Volume",
+            "importance": 0.5707523204084415,
+            "rank": 5
+          },
+          {
+            "feature": "RSI",
+            "importance": 0.24994733385379878,
+            "rank": 6
+          },
+          {
+            "feature": "High",
+            "importance": 0.08127109227521882,
+            "rank": 3
+          },
+          {
+            "feature": "Open",
+            "importance": 0.0406623955454767,
+            "rank": 2
+          },
+          {
+            "feature": "Low",
+            "importance": 0.022718729733860406,
+            "rank": 4
+          },
+          {
+            "feature": "MACD",
+            "importance": 0.01629139455824463,
+            "rank": 7
+          },
+          {
+            "feature": "Sentiment",
+            "importance": 0.009558389200755088,
+            "rank": 9
+          },
+          {
+            "feature": "Volatility",
+            "importance": 0.003961320329958569,
+            "rank": 8
+          },
+          {
+            "feature": "Lag_1",
+            "importance": 0.0032632357254090403,
+            "rank": 10
+          },
+          {
+            "feature": "Close",
+            "importance": 0.001573788368836512,
+            "rank": 1
+          }
+        ]
+      },
+      "group_analysis": {
+        "group_importance": {
+          "price_features": 0.7169783263318339,
+          "technical_indicators": 0.2662387284120434,
+          "volatility_features": 0.003961320329958569,
+          "sentiment_features": 0.009558389200755088,
+          "lag_features": 0.0032632357254090403,
+          "moving_averages": 0.0,
+          "time_features": 0.0,
+          "statistical_features": 0.0,
+          "other": 0.0
+        },
+        "normalized_group_importance": {
+          "price_features": 0.716978326331834,
+          "technical_indicators": 0.26623872841204343,
+          "volatility_features": 0.00396132032995857,
+          "sentiment_features": 0.00955838920075509,
+          "lag_features": 0.0032632357254090407,
+          "moving_averages": 0.0,
+          "time_features": 0.0,
+          "statistical_features": 0.0,
+          "other": 0.0
+        },
+        "group_stats": {
+          "price_features": {
+            "count": 5,
+            "mean_importance": 0.14339566526636677,
+            "max_importance": 0.5707523204084415,
+            "min_importance": 0.001573788368836512,
+            "std_importance": 0.21527826899497066,
+            "features": [
+              "Close",
+              "Open",
+              "High",
+              "Low",
+              "Volume"
+            ]
+          },
+          "technical_indicators": {
+            "count": 2,
+            "mean_importance": 0.1331193642060217,
+            "max_importance": 0.24994733385379878,
+            "min_importance": 0.01629139455824463,
+            "std_importance": 0.11682796964777707,
+            "features": [
+              "RSI",
+              "MACD"
+            ]
+          },
+          "volatility_features": {
+            "count": 1,
+            "mean_importance": 0.003961320329958569,
+            "max_importance": 0.003961320329958569,
+            "min_importance": 0.003961320329958569,
+            "std_importance": 0.0,
+            "features": [
+              "Volatility"
+            ]
+          },
+          "sentiment_features": {
+            "count": 1,
+            "mean_importance": 0.009558389200755088,
+            "max_importance": 0.009558389200755088,
+            "min_importance": 0.009558389200755088,
+            "std_importance": 0.0,
+            "features": [
+              "Sentiment"
+            ]
+          },
+          "lag_features": {
+            "count": 1,
+            "mean_importance": 0.0032632357254090403,
+            "max_importance": 0.0032632357254090403,
+            "min_importance": 0.0032632357254090403,
+            "std_importance": 0.0,
+            "features": [
+              "Lag_1"
+            ]
+          },
+          "moving_averages": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "time_features": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "statistical_features": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          },
+          "other": {
+            "count": 0,
+            "mean_importance": 0.0,
+            "max_importance": 0.0,
+            "min_importance": 0.0,
+            "std_importance": 0.0
+          }
+        },
+        "grouped_features": {
+          "price_features": [
+            "Close",
+            "Open",
+            "High",
+            "Low",
+            "Volume"
+          ],
+          "technical_indicators": [
+            "RSI",
+            "MACD"
+          ],
+          "volatility_features": [
+            "Volatility"
+          ],
+          "sentiment_features": [
+            "Sentiment"
+          ],
+          "lag_features": [
+            "Lag_1"
+          ],
+          "moving_averages": [],
+          "time_features": [],
+          "statistical_features": [],
+          "other": []
+        }
+      }
+    }
+  },
+  "comparison_analysis": {
+    "error": "'list' object has no attribute 'keys'"
+  },
+  "consensus_features": [],
+  "report_files": [
+    ""
+  ]
+}

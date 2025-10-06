@@ -1,0 +1,396 @@
+# GitHub Actions CI/CD Pipeline for Stock Market Forecasting API
+name: Stock Market Forecasting API CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'deployment/**'
+      - 'models/**'
+      - 'config/**'
+      - 'requirements.txt'
+      - 'Dockerfile'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'deployment/**'
+      - 'models/**'
+      - 'config/**'
+      - 'requirements.txt'
+      - 'Dockerfile'
+  release:
+    types: [ published ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+      force_deploy:
+        description: 'Force deployment even if tests fail'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}/stock-forecasting-api
+  KUBE_NAMESPACE: stock-forecasting
+
+jobs:
+  # Code Quality and Testing
+  test:
+    name: Test and Code Quality
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.10, 3.11]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r deployment/docker/requirements.txt
+        pip install pytest pytest-cov pytest-asyncio black isort flake8 mypy
+    
+    - name: Code formatting check (Black)
+      run: black --check deployment/
+    
+    - name: Import sorting check (isort)
+      run: isort --check-only deployment/
+    
+    - name: Linting (flake8)
+      run: flake8 deployment/ --count --select=E9,F63,F7,F82 --show-source --statistics
+    
+    - name: Type checking (mypy)
+      run: mypy deployment/ --ignore-missing-imports
+    
+    - name: Run unit tests
+      run: |
+        pytest deployment/tests/ -v --cov=deployment --cov-report=xml --cov-report=html
+    
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: false
+
+  # Security Scanning
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+    
+    - name: Upload Trivy scan results to GitHub Security tab
+      uses: github/codeql-action/upload-sarif@v2
+      if: always()
+      with:
+        sarif_file: 'trivy-results.sarif'
+
+  # Build and Push Docker Image
+  build:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    if: github.event_name != 'pull_request'
+    
+    outputs:
+      image-digest: ${{ steps.build.outputs.digest }}
+      image-tag: ${{ steps.meta.outputs.tags }}
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    
+    - name: Log in to Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Extract metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=raw,value=latest,enable={{is_default_branch}}
+    
+    - name: Build and push Docker image
+      id: build
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: deployment/docker/Dockerfile
+        target: production
+        push: true
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        platforms: linux/amd64,linux/arm64
+
+  # Deploy to Staging
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: github.ref == 'refs/heads/develop' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging')
+    environment: staging
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v3
+      with:
+        version: 'v1.28.0'
+    
+    - name: Configure kubectl
+      run: |
+        echo "${{ secrets.KUBE_CONFIG_STAGING }}" | base64 -d > kubeconfig
+        export KUBECONFIG=kubeconfig
+    
+    - name: Deploy to staging
+      run: |
+        # Update image tag in deployment
+        sed -i "s|image: stock-forecasting-api:latest|image: ${{ needs.build.outputs.image-tag }}|g" deployment/k8s/deployment.yaml
+        
+        # Apply Kubernetes manifests
+        kubectl apply -f deployment/k8s/namespace.yaml
+        kubectl apply -f deployment/k8s/configmap.yaml
+        kubectl apply -f deployment/k8s/secrets.yaml
+        kubectl apply -f deployment/k8s/rbac.yaml
+        kubectl apply -f deployment/k8s/pvc.yaml
+        kubectl apply -f deployment/k8s/deployment.yaml
+        kubectl apply -f deployment/k8s/service.yaml
+        kubectl apply -f deployment/k8s/hpa.yaml
+        kubectl apply -f deployment/k8s/network-policy.yaml
+    
+    - name: Wait for deployment
+      run: |
+        kubectl rollout status deployment/stock-forecasting-api -n stock-forecasting --timeout=300s
+    
+    - name: Run smoke tests
+      run: |
+        # Get service endpoint
+        kubectl port-forward -n stock-forecasting service/stock-forecasting-api 8000:8000 &
+        sleep 10
+        
+        # Test health endpoint
+        curl -f http://localhost:8000/health || exit 1
+        
+        # Test readiness endpoint
+        curl -f http://localhost:8000/ready || exit 1
+        
+        # Test metrics endpoint
+        curl -f http://localhost:8000/metrics || exit 1
+
+  # Deploy to Production
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production')
+    environment: production
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v3
+      with:
+        version: 'v1.28.0'
+    
+    - name: Configure kubectl
+      run: |
+        echo "${{ secrets.KUBE_CONFIG_PRODUCTION }}" | base64 -d > kubeconfig
+        export KUBECONFIG=kubeconfig
+    
+    - name: Deploy to production
+      run: |
+        # Update image tag in deployment
+        sed -i "s|image: stock-forecasting-api:latest|image: ${{ needs.build.outputs.image-tag }}|g" deployment/k8s/deployment.yaml
+        
+        # Apply Kubernetes manifests
+        kubectl apply -f deployment/k8s/namespace.yaml
+        kubectl apply -f deployment/k8s/configmap.yaml
+        kubectl apply -f deployment/k8s/secrets.yaml
+        kubectl apply -f deployment/k8s/rbac.yaml
+        kubectl apply -f deployment/k8s/pvc.yaml
+        kubectl apply -f deployment/k8s/deployment.yaml
+        kubectl apply -f deployment/k8s/service.yaml
+        kubectl apply -f deployment/k8s/hpa.yaml
+        kubectl apply -f deployment/k8s/network-policy.yaml
+    
+    - name: Wait for deployment
+      run: |
+        kubectl rollout status deployment/stock-forecasting-api -n stock-forecasting --timeout=300s
+    
+    - name: Run production tests
+      run: |
+        # Get service endpoint
+        kubectl port-forward -n stock-forecasting service/stock-forecasting-api 8000:8000 &
+        sleep 10
+        
+        # Test health endpoint
+        curl -f http://localhost:8000/health || exit 1
+        
+        # Test readiness endpoint
+        curl -f http://localhost:8000/ready || exit 1
+        
+        # Test metrics endpoint
+        curl -f http://localhost:8000/metrics || exit 1
+        
+        # Test prediction endpoint with sample data
+        curl -X POST http://localhost:8000/predict \
+          -H "Content-Type: application/json" \
+          -d '{
+            "symbol": "AAPL",
+            "as_of": "2024-01-01",
+            "window": [[100.0, 101.0, 99.0, 100.5, 1000000]],
+            "model": "ensemble"
+          }' || exit 1
+
+  # Model Training and Registration
+  train-models:
+    name: Train and Register Models
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'training'
+    environment: training
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Train models
+      run: |
+        python -m training.train_pipeline --config config/training_config.yaml
+    
+    - name: Register models
+      run: |
+        python -m deployment.registry.register_models --models-dir models/trained/
+
+  # Performance Testing
+  performance-test:
+    name: Performance Testing
+    runs-on: ubuntu-latest
+    needs: [deploy-staging]
+    if: github.ref == 'refs/heads/develop'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install locust requests
+    
+    - name: Run performance tests
+      run: |
+        # Start performance test
+        locust -f deployment/tests/performance_test.py \
+          --host=http://staging-api.stock-forecasting.local \
+          --users=100 \
+          --spawn-rate=10 \
+          --run-time=5m \
+          --headless \
+          --html=performance_report.html
+    
+    - name: Upload performance report
+      uses: actions/upload-artifact@v3
+      with:
+        name: performance-report
+        path: performance_report.html
+
+  # Notification
+  notify:
+    name: Notify Deployment Status
+    runs-on: ubuntu-latest
+    needs: [deploy-staging, deploy-production]
+    if: always()
+    
+    steps:
+    - name: Notify Slack
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#mlops-alerts'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
+
+  # Cleanup
+  cleanup:
+    name: Cleanup
+    runs-on: ubuntu-latest
+    needs: [deploy-staging, deploy-production]
+    if: always()
+    
+    steps:
+    - name: Clean up old images
+      run: |
+        # Clean up old Docker images from registry
+        echo "Cleaning up old images..."
+        # Add cleanup logic here

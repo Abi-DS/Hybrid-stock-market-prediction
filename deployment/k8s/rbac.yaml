@@ -1,0 +1,72 @@
+# Kubernetes RBAC for Stock Market Forecasting API
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: stock-forecasting-sa
+  namespace: stock-forecasting
+
+---
+# ClusterRole for API service
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: stock-forecasting-role
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints", "persistentvolumeclaims", "events", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "daemonsets", "replicasets", "statefulsets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["monitoring.coreos.com"]
+  resources: ["servicemonitors"]
+  verbs: ["get", "create"]
+- apiGroups: [""]
+  resources: ["nodes"]
+  verbs: ["get", "list", "watch"]
+
+---
+# ClusterRoleBinding for API service
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: stock-forecasting-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: stock-forecasting-role
+subjects:
+- kind: ServiceAccount
+  name: stock-forecasting-sa
+  namespace: stock-forecasting
+
+---
+# Role for namespace-specific operations
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: stock-forecasting
+  name: stock-forecasting-namespace-role
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints", "persistentvolumeclaims", "events", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "daemonsets", "replicasets", "statefulsets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+---
+# RoleBinding for namespace-specific operations
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: stock-forecasting-namespace-binding
+  namespace: stock-forecasting
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: stock-forecasting-namespace-role
+subjects:
+- kind: ServiceAccount
+  name: stock-forecasting-sa
+  namespace: stock-forecasting

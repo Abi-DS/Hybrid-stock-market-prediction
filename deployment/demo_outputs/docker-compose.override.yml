@@ -1,0 +1,10 @@
+services:
+  api:
+    environment:
+    - MODEL_REGISTRY_PATH=/app/deployment/demo_outputs/models/registry.json
+    - ENVIRONMENT=demo
+    volumes:
+    - ./demo_outputs/models:/app/deployment/models
+    - ./demo_outputs/data:/app/deployment/data
+    - ./demo_outputs/logs:/app/deployment/logs
+version: '3.8'

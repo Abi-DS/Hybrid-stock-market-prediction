@@ -1,0 +1,44 @@
+{
+  "feature_groups": {
+    "technical_indicators": [
+      "SMA_20",
+      "SMA_50",
+      "RSI",
+      "MACD",
+      "BB_Upper",
+      "BB_Lower"
+    ],
+    "sentiment_features": [
+      "Sentiment_Score",
+      "Sentiment_Count"
+    ],
+    "volatility_features": [
+      "Volatility",
+      "Volatility_Clustering",
+      "Returns"
+    ],
+    "price_features": [
+      "Open",
+      "High",
+      "Low",
+      "Close",
+      "Volume"
+    ],
+    "lag_features": [
+      "Close_Lag_1",
+      "Close_Lag_3",
+      "Close_Lag_5",
+      "Close_Lag_10"
+    ],
+    "rolling_features": [
+      "Close_MA_7",
+      "Close_MA_14",
+      "Close_MA_30",
+      "Close_Std_7",
+      "Close_Std_14",
+      "Close_Std_30"
+    ]
+  },
+  "total_features": 26,
+  "target_column": "Close"
+}

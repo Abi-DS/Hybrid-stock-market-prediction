@@ -1,0 +1,76 @@
+{
+  "xai_settings": {
+    "output_directory": "xai/outputs",
+    "enable_shap": true,
+    "enable_lime": true,
+    "enable_feature_grouping": true,
+    "enable_visualizations": true,
+    "enable_reports": true
+  },
+  "shap_settings": {
+    "background_samples": 10,
+    "explanation_samples": 100,
+    "max_features": 20,
+    "plot_types": ["summary", "bar", "waterfall", "heatmap"],
+    "save_values": true
+  },
+  "lime_settings": {
+    "num_samples": 5,
+    "num_features": 15,
+    "kernel_width": 0.75,
+    "discretize_continuous": true,
+    "random_state": 42,
+    "explanation_samples": 1000
+  },
+  "feature_grouping": {
+    "groups": {
+      "price_features": ["Open", "High", "Low", "Close", "Volume"],
+      "technical_indicators": ["SMA", "EMA", "RSI", "MACD", "BB", "Bollinger"],
+      "volatility_features": ["Volatility", "Returns", "Volatility_Clustering"],
+      "sentiment_features": ["Sentiment", "Sentiment_Score", "Sentiment_Count"],
+      "lag_features": ["Lag", "Close_Lag"],
+      "moving_averages": ["MA", "Moving_Average", "Close_MA"],
+      "time_features": ["Day", "Month", "Quarter", "DayOfWeek"],
+      "statistical_features": ["Std", "Mean", "Variance", "Close_Std"]
+    },
+    "importance_threshold": 0.1,
+    "consensus_threshold": 0.1
+  },
+  "visualization_settings": {
+    "figure_size": [12, 8],
+    "dpi": 300,
+    "style": "seaborn-v0_8",
+    "color_palette": "Set2",
+    "save_format": "png"
+  },
+  "report_settings": {
+    "generate_html": true,
+    "generate_json": true,
+    "include_plots": true,
+    "include_data": true,
+    "comprehensive_analysis": true
+  },
+  "model_specific_settings": {
+    "lstm": {
+      "explainer_type": "DeepExplainer",
+      "background_samples": 10,
+      "max_features": 15
+    },
+    "transformer": {
+      "explainer_type": "DeepExplainer",
+      "background_samples": 10,
+      "max_features": 20,
+      "kernel_width": 0.75
+    },
+    "cnn_lstm": {
+      "explainer_type": "DeepExplainer",
+      "background_samples": 10,
+      "max_features": 18,
+      "kernel_width": 0.5
+    }
+  }
+}
+
+
+
+

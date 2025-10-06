@@ -1,0 +1,9 @@
+# Kubernetes Namespace for Stock Market Forecasting
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: stock-forecasting
+  labels:
+    name: stock-forecasting
+    purpose: machine-learning
+    environment: production

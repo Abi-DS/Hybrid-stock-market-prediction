@@ -1,0 +1,163 @@
+# Kubernetes ConfigMap for Stock Market Forecasting API
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stock-forecasting-config
+  namespace: stock-forecasting
+data:
+  # API Configuration
+  api_config.yaml: |
+    api:
+      host: "0.0.0.0"
+      port: 8000
+      workers: 4
+      reload: false
+      log_level: "info"
+      cors_origins: ["*"]
+      trusted_hosts: ["*"]
+    
+    models:
+      auto_load: true
+      max_models: 10
+      model_cache_size: 5
+      device: "cpu"
+      batch_size: 32
+      timeout_seconds: 30
+    
+    ensemble:
+      method: "weighted_avg"
+      weights:
+        lstm: 0.3
+        transformer: 0.4
+        cnn_lstm: 0.2
+        lightweight_transformer: 0.1
+      fallback_method: "simple_avg"
+    
+    preprocessing:
+      scaler_type: "standard"
+      handle_missing: "mean"
+      window_size: 30
+      normalize_features: true
+      remove_outliers: false
+      outlier_threshold: 3.0
+    
+    registry:
+      db_path: "/app/data/registry.db"
+      models_dir: "/app/models"
+      staging_dir: "/app/models/staging"
+      production_dir: "/app/models/production"
+    
+    metrics:
+      enabled: true
+      max_history_size: 10000
+      collection_interval: 30
+      prometheus_port: 9090
+    
+    logging:
+      level: "INFO"
+      format: "json"
+      file_path: "/app/logs/api.log"
+      console_output: true
+      service_name: "stock-forecasting-api"
+    
+    security:
+      api_key_enabled: false
+      api_key_header: "X-API-Key"
+      allowed_api_keys: []
+      rate_limit_enabled: false
+      rate_limit_requests: 100
+      rate_limit_window: 60
+    
+    monitoring:
+      health_check_interval: 30
+      readiness_check_interval: 10
+      metrics_endpoint: "/metrics"
+      health_endpoint: "/health"
+      ready_endpoint: "/ready"
+    
+    deployment:
+      environment: "production"
+      debug: false
+      ssl_enabled: false
+
+  # Prometheus Configuration
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+    
+    rule_files:
+      - "alert_rules.yml"
+    
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets:
+              - alertmanager:9093
+    
+    scrape_configs:
+      - job_name: 'prometheus'
+        static_configs:
+          - targets: ['localhost:9090']
+      
+      - job_name: 'stock-forecasting-api'
+        static_configs:
+          - targets: ['stock-forecasting-api:8000']
+        metrics_path: '/metrics'
+        scrape_interval: 30s
+      
+      - job_name: 'kubernetes-pods'
+        kubernetes_sd_configs:
+          - role: pod
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+
+  # Grafana Datasources
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+        editable: true
+
+  # Nginx Configuration
+  nginx.conf: |
+    events {
+        worker_connections 1024;
+    }
+    
+    http {
+        upstream api {
+            server stock-forecasting-api:8000;
+        }
+        
+        server {
+            listen 80;
+            server_name localhost;
+            
+            location / {
+                proxy_pass http://api;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+            }
+            
+            location /metrics {
+                proxy_pass http://api/metrics;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+            }
+        }
+    }

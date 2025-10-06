@@ -1,0 +1,142 @@
+{
+  "model_name": "demo_lstm",
+  "timestamp": "2025-09-11T02:07:11.770800",
+  "method": "both",
+  "feature_names": [
+    "Close",
+    "Open",
+    "High",
+    "Low",
+    "Volume",
+    "RSI",
+    "MACD",
+    "Volatility",
+    "Sentiment",
+    "Lag_1"
+  ],
+  "shap_explanations": {
+    "error": "'numpy.ndarray' object has no attribute 'dim'"
+  },
+  "lime_explanations": {
+    "error": "input.size(-1) must be equal to input_size. Expected 10, got 300"
+  },
+  "feature_importance": {
+    "importance_scores": [
+      0.000532322788626905,
+      0.0031716015098610007,
+      0.0009269117088678276,
+      0.0033502832850644372,
+      0.6731016922653127,
+      0.30945077689346845,
+      0.0010609230402704051,
+      0.0011912118346895776,
+      0.004009172331127109,
+      0.003205104342711645
+    ],
+    "importance_df": [
+      {
+        "feature": "Volume",
+        "importance": 0.6731016922653127,
+        "rank": 5
+      },
+      {
+        "feature": "RSI",
+        "importance": 0.30945077689346845,
+        "rank": 6
+      },
+      {
+        "feature": "Sentiment",
+        "importance": 0.004009172331127109,
+        "rank": 9
+      },
+      {
+        "feature": "Low",
+        "importance": 0.0033502832850644372,
+        "rank": 4
+      },
+      {
+        "feature": "Lag_1",
+        "importance": 0.003205104342711645,
+        "rank": 10
+      },
+      {
+        "feature": "Open",
+        "importance": 0.0031716015098610007,
+        "rank": 2
+      },
+      {
+        "feature": "Volatility",
+        "importance": 0.0011912118346895776,
+        "rank": 8
+      },
+      {
+        "feature": "MACD",
+        "importance": 0.0010609230402704051,
+        "rank": 7
+      },
+      {
+        "feature": "High",
+        "importance": 0.0009269117088678276,
+        "rank": 3
+      },
+      {
+        "feature": "Close",
+        "importance": 0.000532322788626905,
+        "rank": 1
+      }
+    ],
+    "importance_file": "xai/outputs/feature_importance/feature_importance_demo_lstm_20250911_020712.csv",
+    "top_features": [
+      {
+        "feature": "Volume",
+        "importance": 0.6731016922653127,
+        "rank": 5
+      },
+      {
+        "feature": "RSI",
+        "importance": 0.30945077689346845,
+        "rank": 6
+      },
+      {
+        "feature": "Sentiment",
+        "importance": 0.004009172331127109,
+        "rank": 9
+      },
+      {
+        "feature": "Low",
+        "importance": 0.0033502832850644372,
+        "rank": 4
+      },
+      {
+        "feature": "Lag_1",
+        "importance": 0.003205104342711645,
+        "rank": 10
+      },
+      {
+        "feature": "Open",
+        "importance": 0.0031716015098610007,
+        "rank": 2
+      },
+      {
+        "feature": "Volatility",
+        "importance": 0.0011912118346895776,
+        "rank": 8
+      },
+      {
+        "feature": "MACD",
+        "importance": 0.0010609230402704051,
+        "rank": 7
+      },
+      {
+        "feature": "High",
+        "importance": 0.0009269117088678276,
+        "rank": 3
+      },
+      {
+        "feature": "Close",
+        "importance": 0.000532322788626905,
+        "rank": 1
+      }
+    ]
+  }
+}

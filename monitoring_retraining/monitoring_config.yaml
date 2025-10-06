@@ -1,0 +1,495 @@
+# Stock Market Monitoring & Retraining Configuration
+# 
+# This configuration file defines all parameters for the monitoring and retraining pipeline.
+# Update these values according to your environment and requirements.
+
+# =============================================================================
+# DATA PATHS
+# =============================================================================
+data_path: "/data/monitoring"
+model_path: "/models"
+reference_data_path: "/data/reference"
+registry_path: "/models/registry"
+candidate_db_path: "/data/candidates.db"
+log_path: "/data/logs"
+
+# =============================================================================
+# DRIFT DETECTION CONFIGURATION
+# =============================================================================
+drift_detection:
+  # Statistical thresholds
+  psi_threshold: 0.1          # Population Stability Index threshold
+  ks_threshold: 0.05          # Kolmogorov-Smirnov test threshold
+  adwin_threshold: 0.1        # ADWIN drift detection threshold
+  
+  # Retraining triggers
+  retrain_threshold: 0.15     # Threshold to trigger retraining
+  validation_threshold: 0.05  # Threshold for model validation
+  
+  # Detection methods
+  methods:
+    - "psi"                   # Population Stability Index
+    - "ks"                    # Kolmogorov-Smirnov test
+    - "adwin"                 # ADWIN drift detector
+    - "multivariate"          # Multivariate drift detection
+    - "outlier"               # Outlier-based drift detection
+  
+  # Feature groups for drift detection
+  feature_groups:
+    technical_indicators:
+      - "rsi"
+      - "macd"
+      - "bollinger_upper"
+      - "bollinger_lower"
+      - "adx"
+      - "aroon_up"
+      - "aroon_down"
+    
+    price_features:
+      - "open"
+      - "high"
+      - "low"
+      - "close"
+      - "volume"
+      - "returns"
+    
+    sentiment_features:
+      - "sentiment_polarity"
+      - "sentiment_subjectivity"
+      - "sentiment_engagement"
+    
+    volatility_features:
+      - "conditional_volatility"
+      - "volatility_shocks"
+      - "high_vol_regime"
+
+# =============================================================================
+# ALERTING CONFIGURATION
+# =============================================================================
+alerting:
+  # Notification channels
+  slack:
+    webhook_url: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+    channel: "#mlops-alerts"
+    enabled: true
+  
+  email:
+    smtp_server: "smtp.company.com"
+    smtp_port: 587
+    username: "mlops-alerts@company.com"
+    password: "your-email-password"
+    recipients:
+      - "mlops-team@company.com"
+      - "data-science@company.com"
+    enabled: true
+  
+  webhook:
+    url: "https://your-webhook-endpoint.com/alerts"
+    enabled: false
+  
+  # Alert severity levels
+  severity_levels:
+    low:
+      threshold: 0.05
+      retry_count: 1
+      cooldown_minutes: 60
+    
+    medium:
+      threshold: 0.1
+      retry_count: 2
+      cooldown_minutes: 30
+    
+    high:
+      threshold: 0.15
+      retry_count: 3
+      cooldown_minutes: 15
+    
+    critical:
+      threshold: 0.25
+      retry_count: 5
+      cooldown_minutes: 5
+
+# =============================================================================
+# MODEL REGISTRY CONFIGURATION
+# =============================================================================
+model_registry:
+  # Storage backend
+  backend: "local"  # Options: local, s3, gcs, azure
+  
+  # Model versioning
+  versioning:
+    scheme: "semantic"  # Options: semantic, timestamp, incremental
+    keep_versions: 10   # Number of versions to keep
+  
+  # Model metadata
+  metadata:
+    required_fields:
+      - "model_type"
+      - "training_date"
+      - "validation_metrics"
+      - "feature_importance"
+    
+    optional_fields:
+      - "hyperparameters"
+      - "training_data_hash"
+      - "model_size"
+      - "inference_latency"
+  
+  # Promotion criteria
+  promotion:
+    min_validation_score: 0.8
+    max_validation_drop: 0.05
+    required_metrics:
+      - "rmse"
+      - "mape"
+      - "directional_accuracy"
+      - "sharpe_ratio"
+
+# =============================================================================
+# RETRAINING CONFIGURATION
+# =============================================================================
+retraining:
+  # Scheduling
+  schedule: "0 2 * * 1"  # Monday 2 AM (cron format)
+  timezone: "UTC"
+  
+  # Data sampling
+  data_sampling:
+    train_ratio: 0.7
+    validation_ratio: 0.15
+    test_ratio: 0.15
+    min_samples: 1000
+    max_samples: 100000
+  
+  # Training configuration
+  training:
+    batch_size: 32
+    epochs: 100
+    learning_rate: 0.001
+    early_stopping_patience: 10
+    validation_frequency: 5
+    
+    # Model architectures to train
+    architectures:
+      - "lstm"
+      - "cnn_lstm"
+      - "transformer"
+      - "lightweight_transformer"
+  
+  # Validation
+  validation:
+    timeout_minutes: 60
+    min_validation_samples: 100
+    required_metrics:
+      - "rmse"
+      - "mape"
+      - "directional_accuracy"
+    
+    # Statistical tests
+    statistical_tests:
+      - "t_test"
+      - "wilcoxon"
+      - "mann_whitney"
+    
+    # Economic tests
+    economic_tests:
+      - "sharpe_ratio"
+      - "max_drawdown"
+      - "profit_factor"
+  
+  # Gating rules
+  gating:
+    min_improvement: 0.02      # 2% improvement required
+    max_degradation: 0.05      # 5% degradation allowed
+    stability_threshold: 0.95  # 95% stability required
+    max_retrain_attempts: 3
+
+# =============================================================================
+# PERFORMANCE MONITORING
+# =============================================================================
+performance_monitoring:
+  # Metrics collection
+  metrics:
+    collection_interval: 300   # 5 minutes
+    retention_days: 30
+    export_format: "prometheus"
+  
+  # Performance thresholds
+  thresholds:
+    max_inference_latency_ms: 1000
+    min_throughput_rps: 10
+    max_error_rate: 0.05
+    min_availability: 0.99
+  
+  # Business metrics
+  business_metrics:
+    enabled: true
+    calculation_window_days: 7
+    metrics:
+      - "rmse_trend"
+      - "mape_trend"
+      - "directional_accuracy_trend"
+      - "sharpe_ratio_trend"
+  
+  # Alerting on performance
+  performance_alerts:
+    enabled: true
+    degradation_threshold: 0.1  # 10% degradation
+    alert_cooldown_hours: 24
+
+# =============================================================================
+# DATA QUALITY MONITORING
+# =============================================================================
+data_quality:
+  # Data freshness
+  freshness:
+    max_age_hours: 24
+    check_interval_minutes: 30
+  
+  # Data completeness
+  completeness:
+    min_completeness_ratio: 0.95
+    required_fields:
+      - "timestamp"
+      - "open"
+      - "high"
+      - "low"
+      - "close"
+      - "volume"
+  
+  # Data validation
+  validation:
+    price_range:
+      min_price: 0.01
+      max_price: 10000
+    
+    volume_range:
+      min_volume: 0
+      max_volume: 1000000000
+    
+    timestamp_validation:
+      max_future_hours: 1
+      min_past_days: 1
+  
+  # Outlier detection
+  outlier_detection:
+    enabled: true
+    method: "isolation_forest"
+    contamination: 0.1
+    threshold: 0.05
+
+# =============================================================================
+# LOGGING CONFIGURATION
+# =============================================================================
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # Log rotation
+  rotation:
+    max_size_mb: 100
+    backup_count: 5
+  
+  # Log destinations
+  destinations:
+    console: true
+    file: true
+    syslog: false
+  
+  # Structured logging
+  structured: true
+  include_metadata: true
+
+# =============================================================================
+# SECURITY CONFIGURATION
+# =============================================================================
+security:
+  # API authentication
+  api_auth:
+    enabled: true
+    method: "jwt"  # Options: jwt, api_key, oauth
+    secret_key: "your-secret-key"
+    token_expiry_hours: 24
+  
+  # Data encryption
+  encryption:
+    at_rest: true
+    in_transit: true
+    algorithm: "AES-256"
+  
+  # Access control
+  access_control:
+    enabled: true
+    admin_users:
+      - "admin@company.com"
+    read_only_users:
+      - "analyst@company.com"
+
+# =============================================================================
+# EXTERNAL INTEGRATIONS
+# =============================================================================
+integrations:
+  # Data sources
+  data_sources:
+    nse:
+      enabled: true
+      api_key: "your-nse-api-key"
+      rate_limit: 100  # requests per minute
+    
+    yahoo_finance:
+      enabled: true
+      rate_limit: 2000  # requests per hour
+    
+    twitter:
+      enabled: true
+      api_key: "your-twitter-api-key"
+      rate_limit: 300  # requests per 15 minutes
+  
+  # Model serving
+  model_serving:
+    framework: "fastapi"
+    workers: 4
+    timeout_seconds: 30
+    max_request_size_mb: 10
+  
+  # Monitoring tools
+  monitoring_tools:
+    prometheus:
+      enabled: true
+      port: 9090
+      scrape_interval: 30
+    
+    grafana:
+      enabled: true
+      port: 3000
+      admin_password: "admin123"
+    
+    jaeger:
+      enabled: false
+      port: 14268
+
+# =============================================================================
+# ENVIRONMENT-SPECIFIC OVERRIDES
+# =============================================================================
+environments:
+  development:
+    drift_threshold: 0.2
+    retrain_threshold: 0.3
+    alerting:
+      slack:
+        enabled: false
+      email:
+        enabled: false
+  
+  staging:
+    drift_threshold: 0.15
+    retrain_threshold: 0.2
+    alerting:
+      slack:
+        channel: "#mlops-staging"
+  
+  production:
+    drift_threshold: 0.1
+    retrain_threshold: 0.15
+    alerting:
+      slack:
+        channel: "#mlops-alerts"
+      email:
+        enabled: true
+    security:
+      api_auth:
+        enabled: true
+    logging:
+      level: "WARNING"
+
+# =============================================================================
+# FEATURE FLAGS
+# =============================================================================
+feature_flags:
+  enable_drift_detection: true
+  enable_automatic_retraining: true
+  enable_performance_monitoring: true
+  enable_data_quality_checks: true
+  enable_business_metrics: true
+  enable_model_explainability: true
+  enable_ensemble_predictions: false
+  enable_real_time_alerts: true
+  enable_batch_processing: true
+  enable_streaming_processing: false
+
+# =============================================================================
+# BACKUP AND RECOVERY
+# =============================================================================
+backup:
+  enabled: true
+  schedule: "0 3 * * *"  # 3 AM daily
+  retention_days: 30
+  
+  # Backup targets
+  targets:
+    models: true
+    data: true
+    logs: true
+    config: true
+  
+  # Storage backend
+  storage:
+    type: "s3"  # Options: s3, gcs, azure, local
+    bucket: "mlops-backups"
+    prefix: "stock-forecasting"
+
+# =============================================================================
+# NOTIFICATIONS TEMPLATES
+# =============================================================================
+notification_templates:
+  drift_alert:
+    subject: "🚨 Data Drift Detected - Stock Forecasting Model"
+    body: |
+      Data drift has been detected in the stock forecasting model.
+      
+      **Drift Details:**
+      - PSI Score: {psi_score:.3f}
+      - Affected Features: {affected_features}
+      - Detection Time: {detection_time}
+      - Severity: {severity}
+      
+      **Recommended Actions:**
+      - Review data pipeline
+      - Consider model retraining
+      - Investigate feature drift causes
+      
+      Please investigate and take appropriate action.
+  
+  retraining_complete:
+    subject: "✅ Model Retraining Completed - Stock Forecasting"
+    body: |
+      Model retraining has been completed successfully.
+      
+      **Training Results:**
+      - Model Version: {model_version}
+      - Validation Score: {validation_score:.3f}
+      - Training Duration: {training_duration}
+      - Status: {status}
+      
+      **Next Steps:**
+      - Model validation in progress
+      - Promotion decision pending
+      
+      Monitor the validation results for promotion approval.
+  
+  model_promoted:
+    subject: "🎉 Model Promoted to Production - Stock Forecasting"
+    body: |
+      A new model has been promoted to production.
+      
+      **Promotion Details:**
+      - Model Version: {model_version}
+      - Validation Metrics: {validation_metrics}
+      - Promotion Time: {promotion_time}
+      - Previous Version: {previous_version}
+      
+      **Performance Expectations:**
+      - Expected RMSE: {expected_rmse:.3f}
+      - Expected MAPE: {expected_mape:.3f}
+      
+      Monitor production performance closely for the next 24 hours.

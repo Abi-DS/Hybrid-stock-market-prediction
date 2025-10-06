@@ -1,0 +1,19 @@
+{
+  "models_to_include": [
+    "lstm",
+    "attention_lstm",
+    "cnn_lstm",
+    "transformer",
+    "lightweight_transformer"
+  ],
+  "ensemble_method": "weighted",
+  "test_window": {
+    "start_date": "2023-01-01",
+    "end_date": "2023-12-31"
+  },
+  "output_dir": "comparison_dashboard/demo_outputs",
+  "data_path": "comparison_dashboard/demo_data.csv",
+  "sequence_length": 30,
+  "target_column": "Close",
+  "device": "cpu"
+}

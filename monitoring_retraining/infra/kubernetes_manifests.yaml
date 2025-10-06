@@ -1,0 +1,734 @@
+# Kubernetes Manifests for Stock Market Monitoring & Retraining Pipeline
+# 
+# This file contains Kubernetes resources for:
+# 1. Monitoring services (Prometheus, Grafana)
+# 2. Retraining jobs
+# 3. Model serving
+# 4. Storage (PVCs, ConfigMaps)
+# 5. RBAC (ServiceAccounts, Roles)
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mlops
+  labels:
+    name: mlops
+    purpose: machine-learning-operations
+
+---
+# =============================================================================
+# CONFIGURATION
+# =============================================================================
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monitoring-config
+  namespace: mlops
+data:
+  monitoring_config.yaml: |
+    # Monitoring and Retraining Configuration
+    data_path: "/data/monitoring"
+    model_path: "/models"
+    reference_data_path: "/data/reference"
+    
+    # Drift Detection
+    drift_threshold: 0.1
+    retrain_threshold: 0.15
+    validation_threshold: 0.05
+    
+    # Alerting
+    alert_webhook: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+    alert_email: "mlops-alerts@company.com"
+    
+    # Model Registry
+    registry_path: "/models/registry"
+    candidate_db_path: "/data/candidates.db"
+    
+    # Performance Monitoring
+    metrics_retention_days: 30
+    performance_window_days: 7
+    
+    # Retraining
+    retrain_schedule: "0 2 * * 1"  # Monday 2 AM
+    validation_timeout_minutes: 60
+    max_retrain_attempts: 3
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: mlops
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+    
+    rule_files:
+      - "alert_rules.yml"
+    
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets:
+              - alertmanager:9093
+    
+    scrape_configs:
+      - job_name: 'prometheus'
+        static_configs:
+          - targets: ['localhost:9090']
+      
+      - job_name: 'stock-forecasting-api'
+        static_configs:
+          - targets: ['stock-forecasting-api:8000']
+        metrics_path: '/metrics'
+        scrape_interval: 30s
+      
+      - job_name: 'monitoring-metrics'
+        static_configs:
+          - targets: ['monitoring-metrics:8080']
+        metrics_path: '/metrics'
+        scrape_interval: 60s
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: mlops
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+
+---
+# =============================================================================
+# STORAGE
+# =============================================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-pvc
+  namespace: mlops
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: nfs-client
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-pvc
+  namespace: mlops
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: nfs-client
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: monitoring-pvc
+  namespace: mlops
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: nfs-client
+
+---
+# =============================================================================
+# RBAC
+# =============================================================================
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mlops-service-account
+  namespace: mlops
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mlops-role
+  namespace: mlops
+rules:
+- apiGroups: [""]
+  resources: ["pods", "pods/log", "pods/exec"]
+  verbs: ["get", "list", "watch", "create", "delete"]
+- apiGroups: [""]
+  resources: ["persistentvolumeclaims"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["get", "list", "watch", "create", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mlops-role-binding
+  namespace: mlops
+subjects:
+- kind: ServiceAccount
+  name: mlops-service-account
+  namespace: mlops
+roleRef:
+  kind: Role
+  name: mlops-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# =============================================================================
+# MONITORING SERVICES
+# =============================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: mlops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:latest
+        ports:
+        - containerPort: 9090
+        volumeMounts:
+        - name: prometheus-config
+          mountPath: /etc/prometheus
+        - name: prometheus-storage
+          mountPath: /prometheus
+        args:
+          - '--config.file=/etc/prometheus/prometheus.yml'
+          - '--storage.tsdb.path=/prometheus'
+          - '--web.console.libraries=/etc/prometheus/console_libraries'
+          - '--web.console.templates=/etc/prometheus/consoles'
+          - '--storage.tsdb.retention.time=30d'
+          - '--web.enable-lifecycle'
+      volumes:
+      - name: prometheus-config
+        configMap:
+          name: prometheus-config
+      - name: prometheus-storage
+        persistentVolumeClaim:
+          claimName: monitoring-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: mlops
+spec:
+  selector:
+    app: prometheus
+  ports:
+  - port: 9090
+    targetPort: 9090
+  type: ClusterIP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: mlops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          value: "admin123"
+        volumeMounts:
+        - name: grafana-storage
+          mountPath: /var/lib/grafana
+        - name: grafana-datasources
+          mountPath: /etc/grafana/provisioning/datasources
+      volumes:
+      - name: grafana-storage
+        persistentVolumeClaim:
+          claimName: monitoring-pvc
+      - name: grafana-datasources
+        configMap:
+          name: grafana-datasources
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: mlops
+spec:
+  selector:
+    app: grafana
+  ports:
+  - port: 3000
+    targetPort: 3000
+  type: LoadBalancer
+
+---
+# =============================================================================
+# MONITORING METRICS COLLECTOR
+# =============================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitoring-metrics
+  namespace: mlops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: monitoring-metrics
+  template:
+    metadata:
+      labels:
+        app: monitoring-metrics
+    spec:
+      serviceAccountName: mlops-service-account
+      containers:
+      - name: monitoring-metrics
+        image: stock-forecasting:latest
+        command: ["python", "-m", "monitoring_retraining.monitoring.metrics_collector"]
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DATA_PATH
+          value: "/data"
+        - name: MODEL_PATH
+          value: "/models"
+        volumeMounts:
+        - name: monitoring-config
+          mountPath: /config
+        - name: data-storage
+          mountPath: /data
+        - name: model-storage
+          mountPath: /models
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+      volumes:
+      - name: monitoring-config
+        configMap:
+          name: monitoring-config
+      - name: data-storage
+        persistentVolumeClaim:
+          claimName: data-pvc
+      - name: model-storage
+        persistentVolumeClaim:
+          claimName: model-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitoring-metrics
+  namespace: mlops
+spec:
+  selector:
+    app: monitoring-metrics
+  ports:
+  - port: 8080
+    targetPort: 8080
+  type: ClusterIP
+
+---
+# =============================================================================
+# STOCK FORECASTING API
+# =============================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-forecasting-api
+  namespace: mlops
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: stock-forecasting-api
+  template:
+    metadata:
+      labels:
+        app: stock-forecasting-api
+    spec:
+      serviceAccountName: mlops-service-account
+      containers:
+      - name: stock-forecasting-api
+        image: stock-forecasting:latest
+        command: ["python", "-m", "deployment.inference_service"]
+        ports:
+        - containerPort: 8000
+        env:
+        - name: MODEL_PATH
+          value: "/models"
+        - name: DATA_PATH
+          value: "/data"
+        - name: LOG_LEVEL
+          value: "INFO"
+        volumeMounts:
+        - name: monitoring-config
+          mountPath: /config
+        - name: data-storage
+          mountPath: /data
+        - name: model-storage
+          mountPath: /models
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      volumes:
+      - name: monitoring-config
+        configMap:
+          name: monitoring-config
+      - name: data-storage
+        persistentVolumeClaim:
+          claimName: data-pvc
+      - name: model-storage
+        persistentVolumeClaim:
+          claimName: model-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock-forecasting-api
+  namespace: mlops
+spec:
+  selector:
+    app: stock-forecasting-api
+  ports:
+  - port: 8000
+    targetPort: 8000
+  type: LoadBalancer
+
+---
+# =============================================================================
+# RETRAINING JOBS
+# =============================================================================
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: retrain-model-job
+  namespace: mlops
+spec:
+  template:
+    spec:
+      serviceAccountName: mlops-service-account
+      restartPolicy: Never
+      containers:
+      - name: retrain-model
+        image: stock-forecasting:latest
+        command: ["python", "-m", "monitoring_retraining.retrain.retrain_manager"]
+        args: ["--config", "/config/monitoring_config.yaml"]
+        env:
+        - name: MODEL_PATH
+          value: "/models"
+        - name: DATA_PATH
+          value: "/data"
+        - name: REFERENCE_DATA_PATH
+          value: "/data/reference"
+        volumeMounts:
+        - name: monitoring-config
+          mountPath: /config
+        - name: data-storage
+          mountPath: /data
+        - name: model-storage
+          mountPath: /models
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2"
+          limits:
+            memory: "8Gi"
+            cpu: "4"
+      volumes:
+      - name: monitoring-config
+        configMap:
+          name: monitoring-config
+      - name: data-storage
+        persistentVolumeClaim:
+          claimName: data-pvc
+      - name: model-storage
+        persistentVolumeClaim:
+          claimName: model-pvc
+
+---
+# =============================================================================
+# CRONJOB FOR SCHEDULED RETRAINING
+# =============================================================================
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: weekly-retraining
+  namespace: mlops
+spec:
+  schedule: "0 2 * * 1"  # Monday 2 AM
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: mlops-service-account
+          restartPolicy: Never
+          containers:
+          - name: retrain-model
+            image: stock-forecasting:latest
+            command: ["python", "-m", "monitoring_retraining.retrain.retrain_manager"]
+            args: ["--config", "/config/monitoring_config.yaml", "--scheduled"]
+            env:
+            - name: MODEL_PATH
+              value: "/models"
+            - name: DATA_PATH
+              value: "/data"
+            - name: REFERENCE_DATA_PATH
+              value: "/data/reference"
+            volumeMounts:
+            - name: monitoring-config
+              mountPath: /config
+            - name: data-storage
+              mountPath: /data
+            - name: model-storage
+              mountPath: /models
+            resources:
+              requests:
+                memory: "4Gi"
+                cpu: "2"
+              limits:
+                memory: "8Gi"
+                cpu: "4"
+          volumes:
+          - name: monitoring-config
+            configMap:
+              name: monitoring-config
+          - name: data-storage
+            persistentVolumeClaim:
+              claimName: data-pvc
+          - name: model-storage
+            persistentVolumeClaim:
+              claimName: model-pvc
+
+---
+# =============================================================================
+# DRIFT DETECTION CRONJOB
+# =============================================================================
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: daily-drift-detection
+  namespace: mlops
+spec:
+  schedule: "0 9 * * *"  # 9 AM daily
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: mlops-service-account
+          restartPolicy: Never
+          containers:
+          - name: drift-detection
+            image: stock-forecasting:latest
+            command: ["python", "-m", "monitoring_retraining.monitoring.drift_check"]
+            args: ["--config", "/config/monitoring_config.yaml", "--auto-alert"]
+            env:
+            - name: DATA_PATH
+              value: "/data"
+            - name: REFERENCE_DATA_PATH
+              value: "/data/reference"
+            volumeMounts:
+            - name: monitoring-config
+              mountPath: /config
+            - name: data-storage
+              mountPath: /data
+            resources:
+              requests:
+                memory: "1Gi"
+                cpu: "500m"
+              limits:
+                memory: "2Gi"
+                cpu: "1"
+          volumes:
+          - name: monitoring-config
+            configMap:
+              name: monitoring-config
+          - name: data-storage
+            persistentVolumeClaim:
+              claimName: data-pvc
+
+---
+# =============================================================================
+# NETWORK POLICIES
+# =============================================================================
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mlops-network-policy
+  namespace: mlops
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: mlops
+    - namespaceSelector:
+        matchLabels:
+          name: default
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: mlops
+    - namespaceSelector:
+        matchLabels:
+          name: default
+  - to: []  # Allow external traffic for model downloads, etc.
+    ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 80
+
+---
+# =============================================================================
+# HORIZONTAL POD AUTOSCALER
+# =============================================================================
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: stock-forecasting-api-hpa
+  namespace: mlops
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: stock-forecasting-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+
+---
+# =============================================================================
+# INGRESS
+# =============================================================================
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mlops-ingress
+  namespace: mlops
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  rules:
+  - host: stock-forecasting.company.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: stock-forecasting-api
+            port:
+              number: 8000
+  - host: monitoring.company.com
+    http:
+      paths:
+      - path: /grafana
+        pathType: Prefix
+        backend:
+          service:
+            name: grafana
+            port:
+              number: 3000
+      - path: /prometheus
+        pathType: Prefix
+        backend:
+          service:
+            name: prometheus
+            port:
+              number: 9090

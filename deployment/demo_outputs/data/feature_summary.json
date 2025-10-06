@@ -1,0 +1,194 @@
+{
+  "features": [
+    {
+      "name": "open",
+      "type": "price",
+      "group": "price"
+    },
+    {
+      "name": "high",
+      "type": "price",
+      "group": "price"
+    },
+    {
+      "name": "low",
+      "type": "price",
+      "group": "price"
+    },
+    {
+      "name": "close",
+      "type": "price",
+      "group": "price"
+    },
+    {
+      "name": "volume",
+      "type": "volume",
+      "group": "price"
+    },
+    {
+      "name": "rsi",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "macd",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "bb_upper",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "bb_lower",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "sma_20",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "ema_12",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "stoch_k",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "stoch_d",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "williams_r",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "cci",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "roc",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "momentum",
+      "type": "technical",
+      "group": "technical"
+    },
+    {
+      "name": "volatility",
+      "type": "volatility",
+      "group": "volatility"
+    },
+    {
+      "name": "returns",
+      "type": "returns",
+      "group": "price"
+    },
+    {
+      "name": "log_returns",
+      "type": "returns",
+      "group": "price"
+    },
+    {
+      "name": "price_change",
+      "type": "price",
+      "group": "price"
+    },
+    {
+      "name": "high_low_ratio",
+      "type": "price",
+      "group": "price"
+    },
+    {
+      "name": "volume_sma",
+      "type": "volume",
+      "group": "price"
+    },
+    {
+      "name": "volume_ratio",
+      "type": "volume",
+      "group": "price"
+    },
+    {
+      "name": "sentiment",
+      "type": "sentiment",
+      "group": "sentiment"
+    },
+    {
+      "name": "news_sentiment",
+      "type": "sentiment",
+      "group": "sentiment"
+    },
+    {
+      "name": "social_sentiment",
+      "type": "sentiment",
+      "group": "sentiment"
+    },
+    {
+      "name": "fear_greed",
+      "type": "sentiment",
+      "group": "sentiment"
+    },
+    {
+      "name": "vix",
+      "type": "volatility",
+      "group": "volatility"
+    }
+  ],
+  "feature_groups": {
+    "price": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "returns",
+      "log_returns",
+      "price_change",
+      "high_low_ratio",
+      "volume_sma",
+      "volume_ratio"
+    ],
+    "technical": [
+      "rsi",
+      "macd",
+      "bb_upper",
+      "bb_lower",
+      "sma_20",
+      "ema_12",
+      "stoch_k",
+      "stoch_d",
+      "williams_r",
+      "cci",
+      "roc",
+      "momentum"
+    ],
+    "sentiment": [
+      "sentiment",
+      "news_sentiment",
+      "social_sentiment",
+      "fear_greed"
+    ],
+    "volatility": [
+      "volatility",
+      "vix"
+    ]
+  },
+  "preprocessing": {
+    "scaler_type": "standard",
+    "imputation_strategy": "mean",
+    "window_size": 30,
+    "prediction_horizon": 1
+  }
+}
