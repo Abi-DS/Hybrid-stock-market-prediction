@@ -1,0 +1,30 @@
+{
+  "timestamp": "20250910_212540",
+  "nse_symbols_collected": 6,
+  "yfinance_symbols_collected": 5,
+  "twitter_tweets_collected": 100,
+  "datafiles_saved": [
+    "nse_HDFC_20250910_212540.csv",
+    "nse_ICICIBANK_20250910_212540.csv",
+    "nse_INFY_20250910_212540.csv",
+    "nse_NIFTY_50_20250910_212540.csv",
+    "nse_RELIANCE_20250910_212540.csv",
+    "nse_TCS_20250910_212540.csv",
+    "tweets_20250910_212540.csv",
+    "yfinance_BSESN_20250910_211415.csv",
+    "yfinance_BSESN_20250910_212455.csv",
+    "yfinance_BSESN_20250910_212540.csv",
+    "yfinance_DJI_20250910_211415.csv",
+    "yfinance_DJI_20250910_212455.csv",
+    "yfinance_DJI_20250910_212540.csv",
+    "yfinance_GSPC_20250910_211415.csv",
+    "yfinance_GSPC_20250910_212455.csv",
+    "yfinance_GSPC_20250910_212540.csv",
+    "yfinance_NSEI_20250910_211415.csv",
+    "yfinance_NSEI_20250910_212455.csv",
+    "yfinance_NSEI_20250910_212540.csv",
+    "yfinance_USDINR_X_20250910_211415.csv",
+    "yfinance_USDINR_X_20250910_212455.csv",
+    "yfinance_USDINR_X_20250910_212540.csv"
+  ]
+}

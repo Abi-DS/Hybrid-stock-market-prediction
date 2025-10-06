@@ -1,0 +1,35 @@
+{
+  "dataset_shape": [
+    261,
+    8
+  ],
+  "columns": [
+    "DATE",
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "VOLUME",
+    "Date",
+    "Close"
+  ],
+  "date_range": "2023-01-02 00:00:00 to 2024-01-01 00:00:00",
+  "missing_values": {
+    "DATE": 0,
+    "OPEN": 0,
+    "HIGH": 0,
+    "LOW": 0,
+    "CLOSE": 0,
+    "VOLUME": 0,
+    "Date": 0,
+    "Close": 0
+  },
+  "numeric_columns": [
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "VOLUME",
+    "Close"
+  ]
+}

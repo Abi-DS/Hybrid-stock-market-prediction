@@ -1,0 +1,13 @@
+{
+  "top_features": [
+    "LOW",
+    "Close",
+    "OPEN",
+    "HIGH",
+    "CLOSE",
+    "VOLUME"
+  ],
+  "total_features_analyzed": 6,
+  "average_importance": 0.3475583126667259,
+  "analysis_completed": true
+}

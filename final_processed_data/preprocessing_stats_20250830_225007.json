@@ -1,0 +1,14 @@
+{
+  "total_rows": 225,
+  "total_features": 62,
+  "target_columns": [
+    "BSESN_Close",
+    "NSEI_Close"
+  ],
+  "date_range": {
+    "start": "2023-01-31",
+    "end": "2023-12-29"
+  },
+  "missing_values": "0",
+  "duplicate_rows": "0"
+}

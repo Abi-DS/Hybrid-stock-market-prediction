@@ -1,0 +1,9 @@
+{
+  "volatility_data_shape": [
+    261,
+    5
+  ],
+  "average_volatility": 0.019424577887358983,
+  "volatility_range": "0.0143 to 0.0242",
+  "volatility_clustering_avg": 0.019277109077893623
+}

@@ -1,0 +1,17 @@
+{
+  "model_type": "LSTM",
+  "training_data_shape": [
+    261,
+    8
+  ],
+  "features_used": [
+    "OPEN",
+    "HIGH",
+    "LOW",
+    "CLOSE",
+    "VOLUME",
+    "Close"
+  ],
+  "training_completed": true,
+  "timestamp": "20250910_212540"
+}

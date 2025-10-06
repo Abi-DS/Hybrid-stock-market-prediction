@@ -1,0 +1,17 @@
+{
+  "timestamp": "2025-09-11T02:51:01.138182",
+  "data_info": {
+    "n_observations": 260,
+    "date_range": "1 to 260",
+    "mean_return": 0.0025775566762363538,
+    "std_return": 0.01983651091597292,
+    "skewness": 0.1695661766590805,
+    "kurtosis": 0.12561829248986145
+  },
+  "models_fitted": [],
+  "model_results": {},
+  "forecasts": {},
+  "plots_generated": [
+    "sample_run_output\\part5_volatility\\outputs/plots/volatility_analysis_20250911_025101.png"
+  ]
+}

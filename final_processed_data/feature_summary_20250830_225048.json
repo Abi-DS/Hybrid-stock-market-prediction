@@ -1,0 +1,109 @@
+{
+  "total_rows": 225,
+  "total_features": 131,
+  "feature_groups": {
+    "technical": [],
+    "microstructure": [
+      "BSESN_HL_Spread",
+      "BSESN_HL_Spread_Norm",
+      "BSESN_PER",
+      "BSESN_VPT",
+      "BSESN_VPT_MA",
+      "BSESN_Price_Velocity",
+      "BSESN_Price_Acceleration",
+      "BSESN_Momentum_Divergence",
+      "NSEI_HL_Spread",
+      "NSEI_HL_Spread_Norm",
+      "NSEI_PER",
+      "NSEI_VPT",
+      "NSEI_VPT_MA",
+      "NSEI_Price_Velocity",
+      "NSEI_Price_Acceleration",
+      "NSEI_Momentum_Divergence"
+    ],
+    "statistical": [
+      "BSESN_Price_ZScore",
+      "BSESN_Price_Percentile",
+      "BSESN_Price_Skewness",
+      "BSESN_Price_Kurtosis",
+      "BSESN_Price_IQR",
+      "BSESN_Price_CV",
+      "BSESN_Hurst_Exponent",
+      "NSEI_Price_ZScore",
+      "NSEI_Price_Percentile",
+      "NSEI_Price_Skewness",
+      "NSEI_Price_Kurtosis",
+      "NSEI_Price_IQR",
+      "NSEI_Price_CV",
+      "NSEI_Hurst_Exponent"
+    ],
+    "time_based": [
+      "DayOfWeek",
+      "DayOfMonth",
+      "Month",
+      "Quarter",
+      "Year",
+      "WeekOfYear",
+      "IsMonthEnd",
+      "IsMonthStart",
+      "IsQuarterEnd",
+      "IsQuarterStart",
+      "IsYearEnd",
+      "IsYearStart",
+      "DaysSinceStart",
+      "DaysToMonthEnd",
+      "Month_Sin",
+      "Month_Cos",
+      "DayOfWeek_Sin",
+      "DayOfWeek_Cos"
+    ],
+    "sentiment": [
+      "Tweet_Count",
+      "Avg_User_Followers",
+      "Unique_Users",
+      "Tweet_Engagement",
+      "Avg_Engagement_Per_Tweet",
+      "Tweet_Volume_Volatility",
+      "Engagement_Efficiency",
+      "Sentiment_Score",
+      "Sentiment_Compound",
+      "Sentiment_Positive",
+      "Sentiment_Negative",
+      "Sentiment_Neutral",
+      "Fear_Greed_Index",
+      "Market_Sentiment",
+      "News_Sentiment",
+      "Social_Sentiment",
+      "Sentiment_Momentum",
+      "Sentiment_Volatility"
+    ],
+    "cross_asset": [
+      "BSESN_NSEI_Corr_20",
+      "NSEI_vs_BSESN_RS",
+      "NSEI_vs_BSESN_RS_Momentum",
+      "BSESN_NSEI_Beta_20"
+    ]
+  },
+  "target_columns": [
+    "BSESN_Close",
+    "NSEI_Close"
+  ],
+  "date_range": {
+    "start": "2023-01-31",
+    "end": "2023-12-29"
+  },
+  "preprocessing_stats": {
+    "total_rows": 225,
+    "total_features": 62,
+    "target_columns": [
+      "BSESN_Close",
+      "NSEI_Close"
+    ],
+    "date_range": {
+      "start": "2023-01-31",
+      "end": "2023-12-29"
+    },
+    "missing_values": "0",
+    "duplicate_rows": "0"
+  }
+}

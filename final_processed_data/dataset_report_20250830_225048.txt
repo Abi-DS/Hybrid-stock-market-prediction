@@ -1,0 +1,71 @@
+================================================================================
+HYBRID DEEP LEARNING STOCK MARKET FORECASTING FRAMEWORK
+FINAL PROCESSED DATASET REPORT
+================================================================================
+Generated: 2025-08-30 22:50:48
+
+DATASET OVERVIEW
+----------------------------------------
+Total Rows: 225
+Total Features: 131
+Date Range: 2023-01-31 to 2023-12-29
+Trading Days: 225
+
+FEATURE GROUPS
+----------------------------------------
+Technical: 0 features
+Microstructure: 16 features
+Statistical: 14 features
+Time_based: 18 features
+Sentiment: 18 features
+Cross_asset: 4 features
+
+TARGET VARIABLES
+----------------------------------------
+- BSESN: Close price
+- NSEI: Close price
+
+DATA QUALITY
+----------------------------------------
+Missing Values: 0
+Duplicate Rows: 0
+Memory Usage: 0.23 MB
+
+SAMPLE FEATURES (First 20)
+----------------------------------------
+ 1. BSESN_Open
+ 2. BSESN_High
+ 3. BSESN_Low
+ 4. BSESN_Close
+ 5. BSESN_Volume
+ 6. NSEI_Open
+ 7. NSEI_High
+ 8. NSEI_Low
+ 9. NSEI_Close
+10. NSEI_Volume
+11. BSESN_Return
+12. BSESN_Log_Return
+13. BSESN_Close_Lag_1
+14. BSESN_Return_Lag_1
+15. BSESN_Close_Lag_3
+16. BSESN_Return_Lag_3
+17. BSESN_Close_Lag_5
+18. BSESN_Return_Lag_5
+19. BSESN_SMA_7
+20. BSESN_STD_7
+... and 111 more features
+
+USAGE INSTRUCTIONS
+----------------------------------------
+This dataset is ready for deep learning models:
+1. Features are already normalized and cleaned
+2. All technical indicators are computed
+3. Time-based features are included
+4. Sentiment features are prepared (placeholder values)
+5. Cross-asset correlations are calculated
+
+Next steps:
+1. Split data into train/validation/test sets
+2. Create sequences for time series models
+3. Implement deep learning architectures
+4. Train and evaluate models

@@ -1,0 +1,8 @@
+{
+  "sentiment_data_shape": [
+    366,
+    5
+  ],
+  "average_sentiment_score": 0.034740235315750136,
+  "sentiment_volatility": 0.5239974820384756,
+  "total_sentiment_count": 

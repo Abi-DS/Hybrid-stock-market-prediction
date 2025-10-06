@@ -1,0 +1,17 @@
+{
+  "api_endpoints": [
+    "/predict",
+    "/predict_batch",
+    "/health",
+    "/models"
+  ],
+  "model_weights": {
+    "LSTM": 0.3,
+    "CNN+LSTM": 0.25,
+    "Transformer": 0.25,
+    "Lightweight_Transformer": 0.2
+  },
+  "ensemble_method": "weighted_average",
+  "deployment_timestamp": "20250911_024122",
+  "status": "simulated"
+}
